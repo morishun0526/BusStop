@@ -1,0 +1,22 @@
+# 毎月1回、空の記録（コミット）を残して「60日間動きなし」による自動停止を防ぎます（無料）
+name: 自動実行の停止防止
+
+on:
+  schedule:
+    - cron: "0 0 1 * *"   # 毎月1日 UTC 0:00 = 日本時間 9:00
+  workflow_dispatch:        # 「Run workflow」ボタンで手動実行
+
+permissions:
+  contents: write
+
+jobs:
+  keepalive:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 空のコミットを残す
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit --allow-empty -m "keepalive: 自動実行の停止防止 [skip ci]"
+          git push
